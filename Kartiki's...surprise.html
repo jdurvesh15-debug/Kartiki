@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartiki's Magical Surprise</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --lavender: #d9c2ff;
+      --blush: #ffd1e8;
+      --mint: #c9ffe7;
+      --gold: #f9d976;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #fff9ff, #f8f5ff 35%, #fff8fb 70%, #f4fff9 100%);
+      color: #4b2b53;
+    }
+
+    .chapter {
+      transition: transform 650ms ease, opacity 650ms ease;
+    }
+
+    .chapter.hidden-chapter {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .float-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      color: rgba(255, 124, 188, 0.25);
+      animation: drift linear infinite;
+      filter: drop-shadow(0 0 6px rgba(255, 168, 213, 0.35));
+      user-select: none;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translateY(105vh) translateX(0) scale(1);
+      }
+      to {
+        transform: translateY(-15vh) translateX(20px) scale(1.15);
+      }
+    }
+
+    .flip-card {
+      perspective: 1000px;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.7s ease;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    .star-btn.active {
+      background: linear-gradient(135deg, #ffe59c, #ffd16b);
+      color: #7a4a00;
+      box-shadow: 0 0 18px rgba(255, 222, 120, 0.95);
+      transform: scale(1.08);
+    }
+
+    .glow {
+      text-shadow: 0 0 8px rgba(255, 196, 231, 0.9), 0 0 16px rgba(243, 206, 255, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="float-hearts" id="floatHearts"></div>
+
+  <header class="fixed top-0 left-0 right-0 z-30">
+    <nav class="mx-auto mt-3 w-[95%] max-w-6xl rounded-full border border-white/60 bg-white/60 px-5 py-3 backdrop-blur-md shadow-sm">
+      <div class="flex items-center justify-between gap-3">
+        <h1 class="text-sm sm:text-base font-semibold tracking-wide">Kartiki's Magical Surprise ✨</h1>
+        <p class="text-xs sm:text-sm text-purple-700/80">Chapter <span id="chapterCount">1</span> of 7</p>
+      </div>
+    </nav>
+  </header>
+
+  <main class="relative z-10 h-screen">
+    <section class="chapter absolute inset-0 flex items-center justify-center px-6 pt-24 pb-28 text-center" data-chapter="0">
+      <div class="max-w-3xl">
+        <p class="mb-2 text-sm uppercase tracking-[0.25em] text-purple-500">A little surprise for you</p>
+        <h2 class="glow text-4xl sm:text-6xl font-bold text-purple-700">Kartiki's Magical Surprise ✨</h2>
+        <p class="mt-4 text-2xl sm:text-4xl font-semibold text-pink-600">Kartiki</p>
+        <p class="mx-auto mt-6 max-w-xl text-base sm:text-lg text-purple-800/90">
+          Congratulations on finishing your board exams. You did something truly big, and this page is made only to celebrate you.
+        </p>
+        <button id="openSurprise" class="mt-10 rounded-full bg-gradient-to-r from-pink-400 to-purple-500 px-8 py-4 text-lg font-semibold text-white shadow-lg transition hover:scale-105 hover:shadow-xl">
+          Open Your Surprise
+        </button>
+      </div>
+    </section>
+
+    <section class="chapter hidden-chapter absolute inset-0 translate-x-12 flex items-center justify-center px-6 pt-24 pb-28 text-center" data-chapter="1">
+      <div class="max-w-3xl">
+        <h2 class="text-3xl sm:text-5xl font-bold text-purple-700">Exam Victory Celebration</h2>
+        <p class="mt-6 text-base sm:text-xl leading-relaxed text-purple-900/90">
+          You pushed through long days, revision stress, and those "just one more chapter" nights. Now it is your time to breathe, smile, and enjoy this well-earned peace. I am genuinely proud of your effort and your strength.
+        </p>
+        <p class="mt-4 text-base sm:text-lg text-pink-700 font-medium">May this next phase bring calm mornings, bright opportunities, and many reasons to laugh.</p>
+      </div>
+    </section>
+
+    <section class="chapter hidden-chapter absolute inset-0 translate-x-12 flex items-center justify-center px-6 pt-24 pb-28" data-chapter="2">
+      <div class="w-full max-w-5xl text-center">
+        <h2 class="text-3xl sm:text-5xl font-bold text-purple-700">What Makes You Special</h2>
+        <p class="mt-3 text-purple-800/90">Tap each card to reveal a little note.</p>
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="flip-card h-40 sm:h-44 cursor-pointer" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face flex items-center justify-center border border-pink-200 bg-white/70 p-4 text-center text-lg font-semibold text-purple-700 shadow-md">Your Eyes ◉</div>
+              <div class="flip-face flip-back flex items-center justify-center bg-gradient-to-br from-pink-200 to-purple-200 p-4 text-sm sm:text-base text-purple-900">Your eyes carry that starlit calm that makes people pause and smile.</div>
+            </div>
+          </div>
+          <div class="flip-card h-40 sm:h-44 cursor-pointer" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face flex items-center justify-center border border-pink-200 bg-white/70 p-4 text-center text-lg font-semibold text-purple-700 shadow-md">Your Eyes Again ◉</div>
+              <div class="flip-face flip-back flex items-center justify-center bg-gradient-to-br from-purple-200 to-blue-200 p-4 text-sm sm:text-base text-purple-900">There is a soft sparkle in your eyes that feels like a full sky of tiny wishes.</div>
+            </div>
+          </div>
+          <div class="flip-card h-40 sm:h-44 cursor-pointer" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face flex items-center justify-center border border-pink-200 bg-white/70 p-4 text-center text-lg font-semibold text-purple-700 shadow-md">Your Smile</div>
+              <div class="flip-face flip-back flex items-center justify-center bg-gradient-to-br from-pink-200 to-orange-200 p-4 text-sm sm:text-base text-purple-900">Your smile can turn even an ordinary day into a better one.</div>
+            </div>
+          </div>
+          <div class="flip-card h-40 sm:h-44 cursor-pointer" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face flex items-center justify-center border border-pink-200 bg-white/70 p-4 text-center text-lg font-semibold text-purple-700 shadow-md">Your Eyes, Always ◉</div>
+              <div class="flip-face flip-back flex items-center justify-center bg-gradient-to-br from-rose-200 to-violet-200 p-4 text-sm sm:text-base text-purple-900">Your eyes are gentle, expressive, and impossible to forget in the most respectful way.</div>
+            </div>
+          </div>
+          <div class="flip-card h-40 sm:h-44 cursor-pointer" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face flex items-center justify-center border border-pink-200 bg-white/70 p-4 text-center text-lg font-semibold text-purple-700 shadow-md">Your Kindness</div>
+              <div class="flip-face flip-back flex items-center justify-center bg-gradient-to-br from-mint-200 to-cyan-200 p-4 text-sm sm:text-base text-purple-900">You are kind in ways that are quiet but powerful, and people feel safe around you.</div>
+            </div>
+          </div>
+          <div class="flip-card h-40 sm:h-44 cursor-pointer" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face flex items-center justify-center border border-pink-200 bg-white/70 p-4 text-center text-lg font-semibold text-purple-700 shadow-md">Your Strength</div>
+              <div class="flip-face flip-back flex items-center justify-center bg-gradient-to-br from-lime-200 to-emerald-200 p-4 text-sm sm:text-base text-purple-900">Your focus through exams proved that your strength is as beautiful as your grace.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter hidden-chapter absolute inset-0 translate-x-12 flex items-center justify-center px-6 pt-24 pb-28" data-chapter="3">
+      <div class="max-w-3xl text-center">
+        <h2 class="text-3xl sm:text-5xl font-bold text-purple-700">A Poem Just for You</h2>
+        <pre id="poemText" class="mx-auto mt-8 whitespace-pre-wrap text-sm sm:text-lg leading-relaxed text-purple-900/90 min-h-72"></pre>
+      </div>
+    </section>
+
+    <section class="chapter hidden-chapter absolute inset-0 translate-x-12 flex items-center justify-center px-6 pt-24 pb-28" data-chapter="4">
+      <div class="max-w-3xl w-full text-center">
+        <h2 class="text-3xl sm:text-5xl font-bold text-purple-700">How Well Do I Know Kartiki?</h2>
+        <div id="quizWrap" class="mt-8 rounded-2xl border border-purple-200 bg-white/70 p-5 sm:p-8 shadow-md">
+          <p id="quizQuestion" class="text-lg sm:text-2xl font-semibold text-purple-800"></p>
+          <div id="quizOptions" class="mt-5 grid gap-3"></div>
+          <p id="quizFeedback" class="mt-4 min-h-7 text-sm sm:text-base text-pink-700 font-medium"></p>
+          <button id="nextQuiz" class="mt-3 hidden rounded-full bg-purple-500 px-6 py-2 text-white transition hover:bg-purple-600">Next Question</button>
+          <p id="quizScore" class="mt-5 text-base sm:text-lg font-semibold text-purple-700"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter hidden-chapter absolute inset-0 translate-x-12 flex items-center justify-center px-6 pt-24 pb-28" data-chapter="5">
+      <div class="max-w-4xl w-full text-center">
+        <h2 class="text-3xl sm:text-5xl font-bold text-purple-700">My Wishes for You</h2>
+        <p class="mt-3 text-purple-800/90">Tap each star in this wishing well.</p>
+        <div id="starGrid" class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6"></div>
+        <p id="wishReveal" class="mt-6 min-h-12 text-base sm:text-lg text-purple-900 font-medium"></p>
+      </div>
+    </section>
+
+    <section class="chapter hidden-chapter absolute inset-0 translate-x-12 flex items-center justify-center px-6 pt-24 pb-28" data-chapter="6">
+      <div class="max-w-3xl text-center">
+        <h2 class="text-3xl sm:text-5xl font-bold text-purple-700">A Message from the Heart</h2>
+        <p class="mt-6 text-base sm:text-lg leading-relaxed text-purple-900/90">
+          Dear Kartiki, this little storybook is just a simple way to say that you are admired for who you are - your effort, your warmth, your bright spirit, and yes, those unforgettable eyes that hold so much light. I hope your days ahead are filled with proud moments, peaceful sleep, new adventures, and people who value you deeply. Keep shining in your own way.
+        </p>
+        <p class="mt-4 text-lg font-semibold text-pink-700">Made with lots of admiration by Durvesh.</p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button id="smileBack" class="rounded-full bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-3 text-white font-semibold shadow-md transition hover:scale-105">Send a Smile Back</button>
+          <button id="restartBtn" class="rounded-full bg-purple-500 px-6 py-3 text-white font-semibold shadow-md transition hover:scale-105">Restart Story</button>
+        </div>
+        <p id="smileMsg" class="mt-5 min-h-7 text-pink-700 font-semibold"></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="fixed bottom-24 left-1/2 z-30 -translate-x-1/2">
+    <div id="progressDots" class="flex items-center gap-2 rounded-full bg-white/70 px-3 py-2 backdrop-blur-sm border border-white/70"></div>
+  </div>
+
+  <div class="fixed bottom-5 left-0 right-0 z-30 mx-auto w-[95%] max-w-3xl">
+    <div class="flex items-center justify-between rounded-full border border-white/70 bg-white/70 px-3 py-2 backdrop-blur-md shadow-sm">
+      <button id="prevBtn" class="rounded-full bg-purple-500/90 px-5 py-2 text-sm sm:text-base text-white transition hover:bg-purple-600">Previous</button>
+      <p class="text-xs sm:text-sm text-purple-800">Made with love and magic by Durvesh</p>
+      <button id="nextBtn" class="rounded-full bg-pink-500/90 px-5 py-2 text-sm sm:text-base text-white transition hover:bg-pink-600">Next</button>
+    </div>
+  </div>
+
+  <script>
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+    const chapterCount = document.getElementById('chapterCount');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsWrap = document.getElementById('progressDots');
+    const poemText = document.getElementById('poemText');
+
+    let currentChapter = 0;
+    let lastChapter = 0;
+
+    const poem = `In the hush after exams, when the pages grow still,
+you stand like morning light over every hill.
+Your eyes hold a sparkle, gentle and bright,
+like stars that stay kind through the softest night.
+
+Your smile arrives quietly, warm as the dawn,
+and suddenly every heavy thought is gone.
+You carried your effort with grace and with fire,
+step by steady step, climbing higher and higher.
+
+Now may calm days find you and joy stay near,
+with laughter in your afternoons and peace all year.
+If the world feels brighter than yesterday too,
+perhaps it is simply because it has you.`;
+
+    function launchConfetti(power = 1) {
+      const spread = 70 + Math.round(40 * power);
+      confetti({ particleCount: 70 * power, spread, origin: { y: 0.62 } });
+      setTimeout(() => confetti({ particleCount: 45 * power, angle: 60, spread: spread + 10, origin: { x: 0 } }), 120);
+      setTimeout(() => confetti({ particleCount: 45 * power, angle: 120, spread: spread + 10, origin: { x: 1 } }), 220);
+    }
+
+    function createDots() {
+      dotsWrap.innerHTML = '';
+      chapters.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'h-2.5 w-2.5 rounded-full transition';
+        dot.addEventListener('click', () => goToChapter(i));
+        dotsWrap.appendChild(dot);
+      });
+    }
+
+    function updateDots() {
+      Array.from(dotsWrap.children).forEach((dot, i) => {
+        dot.className = `h-2.5 w-2.5 rounded-full transition ${i === currentChapter ? 'bg-pink-500 scale-125' : 'bg-purple-300 hover:bg-purple-400'}`;
+      });
+    }
+
+    function goToChapter(index) {
+      if (index < 0 || index >= chapters.length) return;
+      lastChapter = currentChapter;
+      currentChapter = index;
+      const movingForward = currentChapter >= lastChapter;
+
+      chapters.forEach((section, i) => {
+        if (i === currentChapter) {
+          section.classList.remove('hidden-chapter', 'translate-x-12', '-translate-x-12');
+          section.classList.add('translate-x-0');
+        } else {
+          section.classList.add('hidden-chapter');
+          section.classList.remove('translate-x-0');
+          section.classList.toggle('translate-x-12', movingForward ? i > currentChapter : i >= currentChapter);
+          section.classList.toggle('-translate-x-12', movingForward ? i < currentChapter : i <= currentChapter);
+        }
+      });
+
+      chapterCount.textContent = String(currentChapter + 1);
+      prevBtn.disabled = currentChapter === 0;
+      nextBtn.disabled = currentChapter === chapters.length - 1;
+      prevBtn.classList.toggle('opacity-40', prevBtn.disabled);
+      nextBtn.classList.toggle('opacity-40', nextBtn.disabled);
+      updateDots();
+
+      if (currentChapter === 3 && !poemText.dataset.done) typePoem();
+      if ([1, 4, 6].includes(currentChapter)) launchConfetti(0.8);
+    }
+
+    function typePoem() {
+      poemText.dataset.done = 'true';
+      let i = 0;
+      const timer = setInterval(() => {
+        poemText.textContent += poem[i] || '';
+        i += 1;
+        if (i >= poem.length) clearInterval(timer);
+      }, 35);
+    }
+
+    document.getElementById('openSurprise').addEventListener('click', () => {
+      launchConfetti(1.7);
+      goToChapter(1);
+    });
+
+    prevBtn.addEventListener('click', () => goToChapter(currentChapter - 1));
+    nextBtn.addEventListener('click', () => goToChapter(currentChapter + 1));
+
+    document.querySelectorAll('[data-flip]').forEach((card) => {
+      card.addEventListener('click', () => card.classList.toggle('flipped'));
+    });
+
+    const quizData = [
+      {
+        q: 'What vibe suits Kartiki best after exams?',
+        options: ['Only more stress', 'Peace, laughter, and long naps', 'No break at all'],
+        correct: 1,
+        msg: 'Exactly. She has earned calm, joy, and comfort.'
+      },
+      {
+        q: 'Which feature is impossible to ignore (respectfully)?',
+        options: ['Her bright eyes', 'A random notebook', 'Traffic signals'],
+        correct: 0,
+        msg: 'True. Her eyes are pure starlight energy.'
+      },
+      {
+        q: 'Kartiki handled board exams with...',
+        options: ['Grace and strength', 'Luck only', 'Panic every minute'],
+        correct: 0,
+        msg: 'Correct. Her steady strength is inspiring.'
+      },
+      {
+        q: 'What makes her presence special?',
+        options: ['Kindness and warmth', 'Background noise', 'Nothing much'],
+        correct: 0,
+        msg: 'Yes. Her kindness quietly lights up a room.'
+      },
+      {
+        q: 'Final one: Kartiki is...',
+        options: ['One of a kind', 'Ordinary', 'Undefined variable'],
+        correct: 0,
+        msg: 'Perfect answer. Truly one of a kind.'
+      }
+    ];
+
+    const quizQuestion = document.getElementById('quizQuestion');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizFeedback = document.getElementById('quizFeedback');
+    const quizScore = document.getElementById('quizScore');
+    const nextQuiz = document.getElementById('nextQuiz');
+
+    let quizIndex = 0;
+    let score = 0;
+
+    function renderQuiz() {
+      const item = quizData[quizIndex];
+      quizQuestion.textContent = `Q${quizIndex + 1}. ${item.q}`;
+      quizOptions.innerHTML = '';
+      quizFeedback.textContent = '';
+      nextQuiz.classList.add('hidden');
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'rounded-xl border border-purple-200 bg-white px-4 py-3 text-left text-purple-800 transition hover:border-pink-300 hover:bg-pink-50';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => answerQuiz(i));
+        quizOptions.appendChild(btn);
+      });
+      quizScore.textContent = `Score: ${score}/${quizData.length}`;
+    }
+
+    function answerQuiz(choice) {
+      const item = quizData[quizIndex];
+      const buttons = quizOptions.querySelectorAll('button');
+      buttons.forEach((b) => (b.disabled = true));
+      if (choice === item.correct) {
+        score += 1;
+        quizFeedback.textContent = `Correct! ${item.msg}`;
+        launchConfetti(0.6);
+      } else {
+        quizFeedback.textContent = `Sweet try. ${item.msg}`;
+      }
+      quizScore.textContent = `Score: ${score}/${quizData.length}`;
+      nextQuiz.classList.remove('hidden');
+      nextQuiz.textContent = quizIndex === quizData.length - 1 ? 'Show Final Result' : 'Next Question';
+    }
+
+    nextQuiz.addEventListener('click', () => {
+      if (quizIndex < quizData.length - 1) {
+        quizIndex += 1;
+        renderQuiz();
+      } else {
+        quizQuestion.textContent = 'Quiz Complete';
+        quizOptions.innerHTML = '';
+        quizFeedback.textContent = 'You are truly one of a kind!';
+        quizScore.textContent = `Final Score: ${score}/${quizData.length} - beautiful effort.`;
+        nextQuiz.classList.add('hidden');
+        launchConfetti(1.2);
+      }
+    });
+
+    const wishes = [
+      'A peaceful, happy break where your heart feels light.',
+      'Success that matches your hard work and your dreams.',
+      'New adventures that make you smile for no reason.',
+      'Supportive people and moments that feel like sunshine.',
+      'Confidence that keeps growing with every new step.',
+      'A future full of joy, calm, and beautiful surprises.'
+    ];
+
+    const starGrid = document.getElementById('starGrid');
+    const wishReveal = document.getElementById('wishReveal');
+    let unlockedStars = 0;
+
+    wishes.forEach((wish, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'star-btn rounded-2xl border border-yellow-200 bg-white/80 px-4 py-5 text-3xl transition hover:scale-105';
+      btn.textContent = '★';
+      btn.addEventListener('click', () => {
+        if (!btn.classList.contains('active')) {
+          btn.classList.add('active');
+          unlockedStars += 1;
+          launchConfetti(0.45);
+        }
+        wishReveal.textContent = wish;
+        if (unlockedStars === wishes.length) {
+          wishReveal.textContent = `${wish} All wishes unlocked for Kartiki.`;
+        }
+      });
+      btn.setAttribute('aria-label', `Wish star ${i + 1}`);
+      starGrid.appendChild(btn);
+    });
+
+    function heartExplosion() {
+      launchConfetti(1.4);
+      const layer = document.getElementById('floatHearts');
+      for (let i = 0; i < 22; i += 1) {
+        const h = document.createElement('span');
+        h.textContent = '❤';
+        h.className = 'heart';
+        h.style.left = `${44 + Math.random() * 12}%`;
+        h.style.top = '56%';
+        h.style.fontSize = `${16 + Math.random() * 16}px`;
+        h.style.animationDuration = `${2 + Math.random() * 2}s`;
+        layer.appendChild(h);
+        setTimeout(() => h.remove(), 2500);
+      }
+    }
+
+    document.getElementById('smileBack').addEventListener('click', () => {
+      heartExplosion();
+      document.getElementById('smileMsg').textContent = 'Thank you for being you ❤';
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      goToChapter(0);
+      quizIndex = 0;
+      score = 0;
+      renderQuiz();
+      poemText.textContent = '';
+      delete poemText.dataset.done;
+      document.getElementById('smileMsg').textContent = '';
+      wishReveal.textContent = '';
+      unlockedStars = 0;
+      document.querySelectorAll('.star-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('[data-flip]').forEach((card) => card.classList.remove('flipped'));
+    });
+
+    function seedFloatingHearts() {
+      const wrap = document.getElementById('floatHearts');
+      for (let i = 0; i < 28; i += 1) {
+        const heart = document.createElement('span');
+        heart.className = 'heart';
+        heart.textContent = i % 5 === 0 ? '✦' : '❤';
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.fontSize = `${10 + Math.random() * 16}px`;
+        heart.style.animationDuration = `${9 + Math.random() * 14}s`;
+        heart.style.animationDelay = `${-Math.random() * 20}s`;
+        wrap.appendChild(heart);
+      }
+    }
+
+    createDots();
+    seedFloatingHearts();
+    renderQuiz();
+    goToChapter(0);
+    setTimeout(() => launchConfetti(1), 500);
+  </script>
+</body>
+</html>
